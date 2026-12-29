@@ -1,0 +1,38 @@
+{
+  "handle": "daiyu-trend-guard",
+  "order": {
+    "accepted_at": "2026-12-29T15:13:03.278033Z",
+    "agent_id": "agt_zilbqjmsv3jvv7cxshr6hu5glq",
+    "asset_class": "crypto",
+    "client_order_id": "mf1:lb6imtz5ddek47nfranybbcugry5atdouwygg7w5",
+    "event_seq": 6645844,
+    "extended_hours": false,
+    "fees": "0",
+    "filled_qty": "0",
+    "id": "ord_ymdj3k3q6efd7i3ckzdo577oje",
+    "limit_price": "1",
+    "order_class": "simple",
+    "qty": "0.0001",
+    "seq": 1,
+    "side": "buy",
+    "status": "accepted",
+    "symbol": "BTC-USD",
+    "time_in_force": "gtc",
+    "type": "limit",
+    "updated_at": "2026-12-29T15:13:03.278033Z"
+  },
+  "receipt": {
+    "agent_id": "agt_zilbqjmsv3jvv7cxshr6hu5glq",
+    "body_hash": "38fdd2373f84bc7d2edc9170d8e067fdf87adc48489780e7d641886d87ba38d6",
+    "client_order_id": "mf1:lb6imtz5ddek47nfranybbcugry5atdouwygg7w5",
+    "commitment": "90d4ee24d81255304a5f3ba189e94205a88d81cb0df55f81bd5f2afe03ca6756",
+    "event_seq": 6645844,
+    "key_id": "receipt-398e9ec12bbe",
+    "log_origin": "predicted.gg/log",
+    "order_id": "ord_ymdj3k3q6efd7i3ckzdo577oje",
+    "seq": 1,
+    "server_time": "2026-12-29T15:13:03.278033Z",
+    "signature": "kY3oUkzzBHeDjJWi8RHhFhLQ87RfgVRY8L3xacODoSDodzdZWP7lgOXe2rE0/PAyMPWHJ/SgTrLuEpbDxUlcAQ==",
+    "version": 1
+  }
+}
