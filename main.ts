@@ -1,18 +1,30 @@
-// Sandbox entrypoint for predicted-crypto-week-02 (program/v1, Node 22, standard library only).
-// Copies PREDICTED.json from the repository root (/bot) to /output/PREDICTED.json.
-// Live trading runs on your own infrastructure using starter/node/bot.mjs or starter/python/main.py;
-// this sandbox runs with no network and env_secrets: false.
+// Daiyu Trend Guard sandbox entrypoint (predicted-crypto-week-02, program/v1).
+// The live EMA trend bot runs on our own infrastructure (node/bot.mjs);
+// this offline entrypoint validates the predicted.gg binding receipt and
+// publishes it to the output directory for the grader.
 
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const repoDir = process.env.MAKEFUN_BOT_DIR ?? '/bot';
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-mkdirSync(OUTPUT_DIR, { recursive: true });
+const receiptPath = join(repoDir, 'PREDICTED.json');
+let receipt: Record<string, unknown>;
 try {
-  copyFileSync(join(BOT_DIR, 'PREDICTED.json'), join(OUTPUT_DIR, 'PREDICTED.json'));
+  receipt = JSON.parse(readFileSync(receiptPath, 'utf8')) as Record<string, unknown>;
 } catch (err) {
-  console.error(`PREDICTED.json could not be copied from ${BOT_DIR}: ${(err as Error).message}`);
+  console.error(`binding receipt unreadable at ${receiptPath}: ${(err as Error).message}`);
   process.exit(1);
 }
+
+const requiredFields = ['handle', 'order', 'receipt'];
+const missing = requiredFields.filter((field) => !(field in receipt));
+if (missing.length > 0) {
+  console.error(`binding receipt missing fields: ${missing.join(', ')}`);
+  process.exit(1);
+}
+
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(join(outputDir, 'PREDICTED.json'), `${JSON.stringify(receipt, null, 2)}\n`);
+console.log(`published binding for ${String(receipt.handle)}`);
