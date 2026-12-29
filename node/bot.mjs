@@ -58,6 +58,15 @@ async function order(sym, side, qty) {
   return res;
 }
 
+async function seed(sym) {
+  if ((state.history[sym] || []).length >= 16) return;
+  const r = await fetch(`https://api.kraken.com/0/public/OHLC?pair=${KRAKEN[sym]}&interval=5`,
+    { signal: AbortSignal.timeout(15000) });
+  const j = await r.json();
+  const rows = Object.values(j.result || {}).find(Array.isArray) || [];
+  state.history[sym] = rows.slice(-60).map(r => Number(r[4])); save();
+}
+
 async function tick() {
   const acct = await api('/v1/account');
   const equity = Number(acct.equity ?? acct.cash ?? 0);
@@ -68,6 +77,7 @@ async function tick() {
       avg: Number(p.avg_entry_price ?? p.entry_price ?? 0) };
   console.log('equity', equity, 'positions', JSON.stringify(positions));
   for (const sym of SYMBOLS) {
+    await seed(sym);
     const px = await price(sym); if (!px) continue;
     const h = state.history[sym] = [...(state.history[sym] || []), px].slice(-60);
     save();
