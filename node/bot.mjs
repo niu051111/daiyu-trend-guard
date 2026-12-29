@@ -60,10 +60,10 @@ async function order(sym, side, qty) {
 
 async function tick() {
   const acct = await api('/v1/account');
-  const equity = Number(acct.equity ?? acct.balance ?? acct.cash ?? 0);
+  const equity = Number(acct.equity ?? acct.cash ?? 0);
   const posRaw = await api('/v1/positions');
   const positions = {};
-  for (const p of (posRaw.positions || posRaw || []))
+  for (const p of (posRaw.items || posRaw.positions || []))
     positions[p.symbol] = { qty: Number(p.qty ?? p.quantity ?? 0),
       avg: Number(p.avg_entry_price ?? p.entry_price ?? 0) };
   console.log('equity', equity, 'positions', JSON.stringify(positions));
