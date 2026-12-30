@@ -11,7 +11,9 @@ const KEY = process.env.CT_API_KEY;
 const COMMIT8 = process.env.RACE_COMMIT8 || '00000000';
 const SYMBOLS = ['BTC-USD', 'ETH-USD', 'SOL-USD'];
 const KRAKEN = { 'BTC-USD': 'XBTUSD', 'ETH-USD': 'ETHUSD', 'SOL-USD': 'SOLUSD' };
-const MAX_FRAC = 0.12;          // max equity fraction per symbol
+const MAX_FRAC = 0.08;          // max equity fraction per symbol
+const TREND_MIN = 0.0001;       // EMA spread needed to enter (was 0.002: 0 fills)
+const STEP_FRAC = 0.01;         // add at most 1% equity per cycle
 const STOP_LOSS = -0.03;        // exit if position down 3% from avg entry
 const TAKE_PROFIT = 0.06;       // trim half if up 6%
 const VOL_CAP = 0.02;           // skip entries when 1h realized vol > 2%/bar
@@ -93,10 +95,10 @@ async function tick() {
     const fast = ema(h.slice(-20), 5), slow = ema(h.slice(-40), 15);
     const trend = fast / slow - 1, v = vol(h.slice(-20));
     console.log(sym, px, 'trend', trend.toFixed(4), 'vol', v.toFixed(4), 'held$', held.toFixed(2));
-    if (trend > 0.002 && v < VOL_CAP && held < equity * MAX_FRAC * 0.9) {
-      const budget = Math.min(equity * MAX_FRAC - held, equity * 0.05);
+    if (trend > TREND_MIN && v < VOL_CAP && held < equity * MAX_FRAC * 0.9) {
+      const budget = Math.min(equity * MAX_FRAC - held, equity * STEP_FRAC);
       if (budget > 10) await order(sym, 'buy', budget / px);
-    } else if (trend < -0.002 && pos.qty > 0) {
+    } else if (trend < -0.001 && pos.qty > 0) {
       await order(sym, 'sell', pos.qty);
     }
   }
